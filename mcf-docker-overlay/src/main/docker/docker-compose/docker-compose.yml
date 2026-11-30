@@ -1,5 +1,19 @@
-services:
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
+services:
   mcf-current-project:
     image: mcf-sdk/current-project:development
     hostname: mcf-current-project
@@ -9,20 +23,23 @@ services:
       dockerfile: Dockerfile
       context: ../../target
       tags:
-        - "latest"
-        - "${project.version}"
+        - "mcf-sdk/current-project:latest"
+        - "mcf-sdk/current-project:${project.version}"
+    environment:
+      MCF_DEBUG: "${MCF_DEBUG:-true}"
     ports:
-      - ${docker.tomcat.port.external}:${docker.tomcat.port.internal}
-      - ${docker.debug.port.external}:${docker.debug.port.internal}
+      - "${docker.mcf.port.external}:${docker.mcf.port.internal}"
+      - "${docker.debug.port.external}:${docker.debug.port.internal}"
     healthcheck:
-        test: ["CMD", "curl", "-f", "http://localhost:${docker.tomcat.port.external}/mcf-crawler-ui"]
-        interval: 30s
-        timeout: 10s
-        retries: 5  
+      test: ["CMD-SHELL", "${docker.mcf.healthcheck.cmd}"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
     depends_on:
       mcf-postgres:
         condition: service_healthy
-  
+
   mcf-postgres:
     image: ${docker.mcf.database.image}
     hostname: mcf-postgres
@@ -33,7 +50,7 @@ services:
       POSTGRES_DB: ${docker.mcf.database.server.db.name}
       POSTGRES_USER: ${docker.mcf.database.username}
     ports:
-      - ${docker.mcf.database.port.external}:${docker.mcf.database.port.internal}
+      - "${docker.mcf.database.port.external}:${docker.mcf.database.port.internal}"
     volumes:
       - mcf-postgres-volume:/var/lib/postgresql/data
     healthcheck:
@@ -41,11 +58,12 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      
+
 volumes:
   mcf-postgres-volume:
     name: mcf-postgres-volume
     external: true
+
 networks:
   mcf-network:
     name: mcf-network
