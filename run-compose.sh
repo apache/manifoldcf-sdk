@@ -43,7 +43,7 @@ fi
 
 build() {
   echo "Building with Maven (profile=${MCF_PROFILE}, skipping tests)..."
-  "$MVN_EXEC" clean install -DskipTests -DskipITs "${MVN_PROFILE_ARGS[@]}"
+  "$MVN_EXEC" clean install -DskipTests -DskipITs ${MVN_PROFILE_ARGS[@]+"${MVN_PROFILE_ARGS[@]}"}
 }
 
 build_mcf() {
@@ -51,7 +51,7 @@ build_mcf() {
     docker compose -f "$COMPOSE_FILE_PATH" kill mcf-current-project || true
     docker compose -f "$COMPOSE_FILE_PATH" rm -f mcf-current-project || true
   fi
-  "$MVN_EXEC" clean install -pl mcf-extensions-jar,mcf-docker-overlay "${MVN_PROFILE_ARGS[@]}"
+  "$MVN_EXEC" clean install -pl mcf-extensions-jar,mcf-docker-overlay ${MVN_PROFILE_ARGS[@]+"${MVN_PROFILE_ARGS[@]}"}
 }
 
 tail_logs() {
@@ -59,11 +59,11 @@ tail_logs() {
 }
 
 unittests() {
-  "$MVN_EXEC" clean test "${MVN_PROFILE_ARGS[@]}"
+  "$MVN_EXEC" clean test ${MVN_PROFILE_ARGS[@]+"${MVN_PROFILE_ARGS[@]}"}
 }
 
 integrationtests() {
-  "$MVN_EXEC" clean verify "${MVN_PROFILE_ARGS[@]}"
+  "$MVN_EXEC" clean verify ${MVN_PROFILE_ARGS[@]+"${MVN_PROFILE_ARGS[@]}"}
 }
 
 start() {
