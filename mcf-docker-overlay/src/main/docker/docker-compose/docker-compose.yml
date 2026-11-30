@@ -31,7 +31,10 @@ services:
       - "${docker.mcf.port.external}:${docker.mcf.port.internal}"
       - "${docker.debug.port.external}:${docker.debug.port.internal}"
     healthcheck:
-      test: ["CMD-SHELL", "${docker.mcf.healthcheck.cmd}"]
+      test:
+        - CMD-SHELL
+        - |-
+          ${docker.mcf.healthcheck.cmd}
       interval: 30s
       timeout: 10s
       start_period: 60s
