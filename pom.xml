@@ -1,219 +1,342 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-	<modelVersion>4.0.0</modelVersion>
-	<groupId>org.apache.manifoldcf</groupId>
-	<artifactId>mcf-sdk</artifactId>
-	<name>Apache ManifoldCF SDK</name>
-	<version>1.0.3-SNAPSHOT</version>
-	<packaging>pom</packaging>
-	
-	<properties>
-		<webVersion>4.0</webVersion>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-		<manifoldcf.version>2.28</manifoldcf.version>
-		<manifoldcf.admin.username>admin</manifoldcf.admin.username>
-		<manifoldcf.admin.password>admin</manifoldcf.admin.password>
-		<maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
-		<docker-maven-plugin.version>0.45.1</docker-maven-plugin.version>
-		<maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
-		<maven.compiler.source>11</maven.compiler.source>
-		<maven.compiler.target>11</maven.compiler.target>
-		<maven.resources.plugin.version>3.3.1</maven.resources.plugin.version>
-		<maven.dependency.plugin.version>3.8.1</maven.dependency.plugin.version>
-		<maven.clean.plugin.version>3.4.0</maven.clean.plugin.version>
-		<maven.assembly.plugin.version>3.7.1</maven.assembly.plugin.version>
-		<maven.lifecycle.mapping.plugin.version>1.0.0</maven.lifecycle.mapping.plugin.version>
-		<maven.versions.plugin.version>2.18.0</maven.versions.plugin.version>
-		<maven.exec.plugin.version>3.5.0</maven.exec.plugin.version>
-		<postgresql.version>13.1</postgresql.version>
-	</properties>
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one or more
+ contributor license agreements.  See the NOTICE file distributed with
+ this work for additional information regarding copyright ownership.
+ The ASF licenses this file to You under the Apache License, Version 2.0
+ (the "License"); you may not use this file except in compliance with
+ the License.  You may obtain a copy of the License at
 
-	<build>
-		<finalName>apache-manifoldcf-sdk-${project.version}-src</finalName>
-		<pluginManagement>
-			<plugins>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-enforcer-plugin</artifactId>
-					<version>${maven.enforcer.plugin.version}</version>
-				</plugin>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-resources-plugin</artifactId>
-					<version>${maven.resources.plugin.version}</version>
-				</plugin>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-compiler-plugin</artifactId>
-					<version>${maven.compiler.plugin.version}</version>
-				</plugin>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-dependency-plugin</artifactId>
-					<version>${maven.dependency.plugin.version}</version>
-				</plugin>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-clean-plugin</artifactId>
-					<version>${maven.clean.plugin.version}</version>
-				</plugin>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-assembly-plugin</artifactId>
-					<version>${maven.assembly.plugin.version}</version>
-				</plugin>
-				<plugin>
-					<groupId>io.fabric8</groupId>
-					<artifactId>docker-maven-plugin</artifactId>
-					<version>${docker-maven-plugin.version}</version>
-				</plugin>
-				<plugin>
-			    	<groupId>org.codehaus.mojo</groupId>
-			    	<artifactId>versions-maven-plugin</artifactId>
-			    	<version>${maven.versions.plugin.version}</version>
-				</plugin>
-				<plugin>
-					<groupId>org.codehaus.mojo</groupId>
-			        <artifactId>exec-maven-plugin</artifactId>
-			        <version>${maven.exec.plugin.version}</version>
-				</plugin>
-			</plugins>
-		</pluginManagement>
-		<plugins>
-		    <plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-assembly-plugin</artifactId>
-				<executions>
-                    <execution>
-                        <id>make-distribution</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>single</goal>
-                        </goals>
-                        <configuration>
-							<appendAssemblyId>false</appendAssemblyId>
-							<descriptorRefs>
-								<descriptorRef>project</descriptorRef>
-							</descriptorRefs>
-							<tarLongFileMode>gnu</tarLongFileMode>
-                        </configuration>
-                    </execution>
-                </executions>
-			</plugin>
-			<plugin>
-				<artifactId>maven-enforcer-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>enforce-versions</id>
-						<goals>
-							<goal>enforce</goal>
-						</goals>
-						<configuration>
-							<rules>
-								<bannedPlugins>
-									<level>WARN</level>
-									<excludes>
-										<exclude>org.apache.maven.plugins:maven-verifier-plugin</exclude>
-									</excludes>
-									<message>Please consider using the maven-invoker-plugin
-										(http://maven.apache.org/plugins/maven-invoker-plugin/)!</message>
-								</bannedPlugins>
-								<requireMavenVersion>
-									<version>3.6.3</version>
-								</requireMavenVersion>
-								<requireJavaVersion>
-									<version>11</version>
-								</requireJavaVersion>
-							</rules>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-clean-plugin</artifactId>
-				<configuration>
-				    <excludeDefaultDirectories>true</excludeDefaultDirectories>
-				    <filesets>
-				        <fileset>
-				            <directory>target</directory>
-				            <includes>
-				                <include>**</include>
-				            </includes>
-				            <excludes>
-				                <exclude>mcf-maven-repo/**</exclude>
-				                <exclude>mcf-local/**</exclude>
-				                <exclude>mcf-dist/**</exclude>
-				            </excludes>
-				        </fileset>
-				    </filesets>
-				</configuration>
-			</plugin>
-			<plugin>
-		    	<groupId>org.codehaus.mojo</groupId>
-		    	<artifactId>versions-maven-plugin</artifactId>
-			</plugin>
-			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-        		<artifactId>exec-maven-plugin</artifactId>
-        		<executions>
-					<execution>
-						<goals>
-							<goal>exec</goal>
-						</goals>
-					</execution>
-				</executions>
-				<configuration>
-		          <executable>sign-release-artifacts.sh</executable>
-		          <arguments>
-		            <argument>piergiorgio@apache.org</argument>
-		            <argument>${project.version}</argument>
-		          </arguments>
-		          <environmentVariables>
-		            <LANG>en_US</LANG>
-		          </environmentVariables>
-		        </configuration>
-			</plugin>
-		</plugins>
-	</build>
+     http://www.apache.org/licenses/LICENSE-2.0
 
-	<modules>
-		<module>mcf-extensions-jar</module>
-		<module>mcf-docker-overlay</module>
-	</modules>
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
 
-	<profiles>
-		<!-- For using the Maven artifacts installed locally by the Maven build triggered from build container -->
-		<profile>
-			<id>local</id>
-			<activation>
-				<activeByDefault>false</activeByDefault>
-			</activation>
-			<repositories>
-				<repository>
-					<id>mcf-maven-repo</id>
-					<name>ManifoldCF Local Repo</name>
-					<layout>default</layout>
-					<url>file:target/mcf-maven-repo/repository</url>
-				</repository>
-			</repositories>
-		</profile>
-		
-		<!-- For using with the official ManifoldCF Docker Images provided in the ASF Docker repository -->
-		<profile>
-			<id>docker-hub</id>
-			<activation>
-				<activeByDefault>true</activeByDefault>
-			</activation>
-			<repositories>
-				<repository>
-					<id>asf-maven-repo</id>
-					<name>ASF Maven Repo</name>
-					<layout>default</layout>
-					<url>https://repository.apache.org/content/groups/snapshots</url>
-				</repository>
-			</repositories>
-		</profile>
-	</profiles>
+  <parent>
+    <groupId>org.apache</groupId>
+    <artifactId>apache</artifactId>
+    <version>37</version>
+  </parent>
 
+  <groupId>org.apache.manifoldcf</groupId>
+  <artifactId>mcf-sdk</artifactId>
+  <version>1.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>Apache ManifoldCF SDK</name>
+  <description>Apache ManifoldCF Software Development Kit for building, testing, and deploying custom connectors with Maven and Docker.</description>
+  <url>https://manifoldcf.apache.org/</url>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+    <!-- Target Apache ManifoldCF & runtime versions -->
+    <manifoldcf.version>2.31</manifoldcf.version>
+    <manifoldcf.admin.username>admin</manifoldcf.admin.username>
+    <manifoldcf.admin.password>admin</manifoldcf.admin.password>
+    <postgresql.version>17-alpine</postgresql.version>
+
+    <!-- Java 25 LTS baseline -->
+    <maven.compiler.source>25</maven.compiler.source>
+    <maven.compiler.target>25</maven.compiler.target>
+    <maven.compiler.release>25</maven.compiler.release>
+
+    <!-- Test dependencies -->
+    <junit-jupiter.version>5.13.4</junit-jupiter.version>
+    <mockito.version>5.20.0</mockito.version>
+    <jakarta.servlet-api.version>6.0.0</jakarta.servlet-api.version>
+
+    <!-- Maven plugins -->
+    <maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
+    <docker-maven-plugin.version>0.45.1</docker-maven-plugin.version>
+    <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
+    <maven.resources.plugin.version>3.4.0</maven.resources.plugin.version>
+    <maven.dependency.plugin.version>3.9.0</maven.dependency.plugin.version>
+    <maven.clean.plugin.version>3.4.1</maven.clean.plugin.version>
+    <maven.assembly.plugin.version>3.8.0</maven.assembly.plugin.version>
+    <maven.surefire.plugin.version>3.6.0</maven.surefire.plugin.version>
+    <maven.rat.plugin.version>0.18</maven.rat.plugin.version>
+    <maven.lifecycle.mapping.plugin.version>1.0.0</maven.lifecycle.mapping.plugin.version>
+    <maven.versions.plugin.version>2.18.0</maven.versions.plugin.version>
+    <maven.exec.plugin.version>3.5.0</maven.exec.plugin.version>
+
+    <!-- Configurable release signing identity (override via -Dgpg.keyname=you@apache.org) -->
+    <gpg.keyname></gpg.keyname>
+  </properties>
+
+  <modules>
+    <module>mcf-extensions-jar</module>
+    <module>mcf-docker-overlay</module>
+  </modules>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-enforcer-plugin</artifactId>
+          <version>${maven.enforcer.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>${maven.resources.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>${maven.compiler.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-dependency-plugin</artifactId>
+          <version>${maven.dependency.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>${maven.clean.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-assembly-plugin</artifactId>
+          <version>${maven.assembly.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>${maven.surefire.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.rat</groupId>
+          <artifactId>apache-rat-plugin</artifactId>
+          <version>${maven.rat.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>io.fabric8</groupId>
+          <artifactId>docker-maven-plugin</artifactId>
+          <version>${docker-maven-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>versions-maven-plugin</artifactId>
+          <version>${maven.versions.plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>exec-maven-plugin</artifactId>
+          <version>${maven.exec.plugin.version}</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>enforce-versions</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireMavenVersion>
+                  <version>[3.8.0,)</version>
+                </requireMavenVersion>
+                <requireJavaVersion>
+                  <version>[25,)</version>
+                </requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <configuration>
+          <excludeDefaultDirectories>true</excludeDefaultDirectories>
+          <filesets>
+            <fileset>
+              <directory>target</directory>
+              <includes>
+                <include>**</include>
+              </includes>
+              <excludes>
+                <exclude>mcf-maven-repo/**</exclude>
+                <exclude>mcf-local/**</exclude>
+                <exclude>mcf-dist/**</exclude>
+              </excludes>
+            </fileset>
+          </filesets>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.rat</groupId>
+        <artifactId>apache-rat-plugin</artifactId>
+        <configuration>
+          <inputExcludes>
+            <inputExclude>.asf.yaml</inputExclude>
+            <inputExclude>.DS_Store</inputExclude>
+            <inputExclude>**/.DS_Store</inputExclude>
+            <inputExclude>.project</inputExclude>
+            <inputExclude>.classpath</inputExclude>
+            <inputExclude>.factorypath</inputExclude>
+            <inputExclude>.settings/**</inputExclude>
+            <inputExclude>**/.project</inputExclude>
+            <inputExclude>**/.classpath</inputExclude>
+            <inputExclude>**/.factorypath</inputExclude>
+            <inputExclude>**/.settings/**</inputExclude>
+            <inputExclude>.mvn/**</inputExclude>
+            <inputExclude>mvnw</inputExclude>
+            <inputExclude>mvnw.cmd</inputExclude>
+            <inputExclude>CHANGES.txt</inputExclude>
+            <inputExclude>KEYS</inputExclude>
+            <inputExclude>LICENSE</inputExclude>
+            <inputExclude>NOTICE.txt</inputExclude>
+            <inputExclude>README.md</inputExclude>
+            <inputExclude>**/target/**</inputExclude>
+            <inputExclude>target/**</inputExclude>
+          </inputExcludes>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>versions-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- Use local Maven artifacts built from MCF source code via run.sh init -->
+    <profile>
+      <id>local</id>
+      <activation>
+        <activeByDefault>false</activeByDefault>
+      </activation>
+      <repositories>
+        <repository>
+          <id>mcf-maven-repo</id>
+          <name>ManifoldCF Local Repo</name>
+          <layout>default</layout>
+          <url>file:${project.basedir}/target/mcf-maven-repo/repository</url>
+        </repository>
+      </repositories>
+    </profile>
+
+    <!-- Default: use official ManifoldCF Maven Central / ASF Snapshots & Docker Hub images -->
+    <profile>
+      <id>docker-hub</id>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <repositories>
+        <repository>
+          <id>asf-maven-snapshots</id>
+          <name>ASF Maven Snapshots</name>
+          <layout>default</layout>
+          <url>https://repository.apache.org/content/groups/snapshots</url>
+          <releases>
+            <enabled>false</enabled>
+          </releases>
+          <snapshots>
+            <enabled>true</enabled>
+          </snapshots>
+        </repository>
+      </repositories>
+    </profile>
+
+    <!-- Spring Boot 4.2 executable WAR distribution (Apache ManifoldCF 2.32+) -->
+    <profile>
+      <id>spring-boot</id>
+      <activation>
+        <activeByDefault>false</activeByDefault>
+      </activation>
+      <repositories>
+        <repository>
+          <id>asf-maven-snapshots</id>
+          <name>ASF Maven Snapshots</name>
+          <layout>default</layout>
+          <url>https://repository.apache.org/content/groups/snapshots</url>
+          <releases>
+            <enabled>false</enabled>
+          </releases>
+          <snapshots>
+            <enabled>true</enabled>
+          </snapshots>
+        </repository>
+      </repositories>
+    </profile>
+
+    <!-- Opt-in ASF source distribution packaging and GPG/SHA512 signing -->
+    <profile>
+      <id>release</id>
+      <activation>
+        <activeByDefault>false</activeByDefault>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-assembly-plugin</artifactId>
+            <inherited>false</inherited>
+            <executions>
+              <execution>
+                <id>make-distribution</id>
+                <phase>package</phase>
+                <goals>
+                  <goal>single</goal>
+                </goals>
+                <configuration>
+                  <finalName>apache-manifoldcf-sdk-${project.version}-src</finalName>
+                  <appendAssemblyId>false</appendAssemblyId>
+                  <descriptorRefs>
+                    <descriptorRef>project</descriptorRef>
+                  </descriptorRefs>
+                  <tarLongFileMode>gnu</tarLongFileMode>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <inherited>false</inherited>
+            <executions>
+              <execution>
+                <id>sign-release-artifacts</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+              </execution>
+            </executions>
+            <configuration>
+              <executable>${project.basedir}/sign-release-artifacts.sh</executable>
+              <arguments>
+                <argument>${gpg.keyname}</argument>
+                <argument>${project.version}</argument>
+              </arguments>
+              <environmentVariables>
+                <LANG>en_US.UTF-8</LANG>
+              </environmentVariables>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

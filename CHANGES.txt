@@ -1,7 +1,19 @@
 ManifoldCF SDK Change Log
 
-======================= Release 1.0.3-SNAPSHOT =========================
+======================= Release 1.1.0-SNAPSHOT =========================
 
+CONNECTORS-1797: Modernize Apache ManifoldCF SDK
+- Upgraded Java baseline to Java 25 LTS and Maven enforcer to Java 25+ / Maven 3.8+
+- Upgraded default Apache ManifoldCF version to 2.31 with first-class 2.32+ Spring Boot support (-Pspring-boot)
+- Upgraded PostgreSQL image from 13.1 to 17-alpine
+- Added working reference CustomRepositoryConnector with Velocity UI templates, i18n Messages, and JUnit 5 + Mockito unit tests
+- Bundled third-party runtime dependencies of mcf-extensions-jar into connector-lib automatically
+- Wired JDWP remote debugging (port 5005) via entrypoint.sh and MCF_DEBUG env var
+- Fixed Docker Compose healthcheck for both classic Jetty and Spring Boot (/actuator/health) variants
+- Fixed shell script bugs in run.sh, run-compose.sh, and sign-release-artifacts.sh (removed deprecated MD5 checksums)
+- Moved release signing into opt-in -Prelease profile with configurable -Dgpg.keyname and ASF parent POM 37
+- Removed obsolete Dockerfile-jdk8 and docker-site/Dockerfile
+- Added Windows run-compose.bat parity, Maven Wrapper (mvnw), GitOps dev-seeding example, and GitHub Actions CI
 
 ======================= Release 1.0.2 =========================
 

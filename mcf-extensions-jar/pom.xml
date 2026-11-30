@@ -1,79 +1,145 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-	<modelVersion>4.0.0</modelVersion>
-	<artifactId>mcf-extensions-jar</artifactId>
-	<packaging>jar</packaging>
-	<name>Apache ManifoldCF SDK - Extensions JAR</name>
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one or more
+ contributor license agreements.  See the NOTICE file distributed with
+ this work for additional information regarding copyright ownership.
+ The ASF licenses this file to You under the Apache License, Version 2.0
+ (the "License"); you may not use this file except in compliance with
+ the License.  You may obtain a copy of the License at
 
-	<parent>
-		<groupId>org.apache.manifoldcf</groupId>
-		<artifactId>mcf-sdk</artifactId>
-		<version>1.0.3-SNAPSHOT</version>
-	</parent>
+     http://www.apache.org/licenses/LICENSE-2.0
 
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>org.apache.manifoldcf</groupId>
-				<artifactId>mcf-core</artifactId>
-				<version>${manifoldcf.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.manifoldcf</groupId>
-				<artifactId>mcf-connector-common</artifactId>
-				<version>${manifoldcf.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.manifoldcf</groupId>
-				<artifactId>mcf-agents</artifactId>
-				<version>${manifoldcf.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.manifoldcf</groupId>
-				<artifactId>mcf-pull-agent</artifactId>
-				<version>${manifoldcf.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.apache.manifoldcf</groupId>
-				<artifactId>mcf-ui-core</artifactId>
-				<version>${manifoldcf.version}</version>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
 
-	<dependencies>
-		<dependency>
-			<groupId>org.apache.manifoldcf</groupId>
-			<artifactId>mcf-core</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.manifoldcf</groupId>
-			<artifactId>mcf-connector-common</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.manifoldcf</groupId>
-			<artifactId>mcf-agents</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.manifoldcf</groupId>
-			<artifactId>mcf-pull-agent</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.manifoldcf</groupId>
-			<artifactId>mcf-ui-core</artifactId>
-		</dependency>
-	</dependencies>
+  <parent>
+    <groupId>org.apache.manifoldcf</groupId>
+    <artifactId>mcf-sdk</artifactId>
+    <version>1.1.0-SNAPSHOT</version>
+  </parent>
 
+  <artifactId>mcf-extensions-jar</artifactId>
+  <packaging>jar</packaging>
+  <name>Apache ManifoldCF SDK - Extensions JAR</name>
 
-	<build>
-		<plugins>
-			<plugin>
-				<artifactId>maven-compiler-plugin</artifactId>
-				<configuration>
-					<source>${maven.compiler.source}</source>
-					<target>${maven.compiler.target}</target>
-				</configuration>
-			</plugin>
-		</plugins>
-	</build>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.apache.manifoldcf</groupId>
+        <artifactId>mcf-core</artifactId>
+        <version>${manifoldcf.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.manifoldcf</groupId>
+        <artifactId>mcf-connector-common</artifactId>
+        <version>${manifoldcf.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.manifoldcf</groupId>
+        <artifactId>mcf-agents</artifactId>
+        <version>${manifoldcf.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.manifoldcf</groupId>
+        <artifactId>mcf-pull-agent</artifactId>
+        <version>${manifoldcf.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.manifoldcf</groupId>
+        <artifactId>mcf-ui-core</artifactId>
+        <version>${manifoldcf.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
+  <dependencies>
+    <!-- Provided by the Apache ManifoldCF runtime -->
+    <dependency>
+      <groupId>org.apache.manifoldcf</groupId>
+      <artifactId>mcf-core</artifactId>
+      <scope>provided</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>junit</groupId>
+          <artifactId>junit</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.manifoldcf</groupId>
+      <artifactId>mcf-connector-common</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.manifoldcf</groupId>
+      <artifactId>mcf-agents</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.manifoldcf</groupId>
+      <artifactId>mcf-pull-agent</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.manifoldcf</groupId>
+      <artifactId>mcf-ui-core</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>${jakarta.servlet-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!--
+      Add your connector's third-party compile/runtime dependencies below.
+      mcf-docker-overlay automatically copies non-ManifoldCF runtime dependencies
+      into /usr/share/manifoldcf/connector-lib/ in the Docker image.
+    -->
+
+    <!-- Unit testing (JUnit 5 + Mockito) -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit-jupiter.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-core</artifactId>
+      <version>${mockito.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-junit-jupiter</artifactId>
+      <version>${mockito.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <release>${maven.compiler.release}</release>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
 </project>

@@ -1,104 +1,117 @@
-#set( $symbol_dollar = '$' )
 @ECHO OFF
+REM Licensed to the Apache Software Foundation (ASF) under one or more
+REM contributor license agreements.  See the NOTICE file distributed with
+REM this work for additional information regarding copyright ownership.
+REM The ASF licenses this file to You under the Apache License, Version 2.0
+REM (the "License"); you may not use this file except in compliance with
+REM the License.  You may obtain a copy of the License at
+REM
+REM     http://www.apache.org/licenses/LICENSE-2.0
+REM
+REM Unless required by applicable law or agreed to in writing, software
+REM distributed under the License is distributed on an "AS IS" BASIS,
+REM WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+REM See the License for the specific language governing permissions and
+REM limitations under the License.
 
-IF [%M2_HOME%]==[] (
+SETLOCAL
+
+IF EXIST mvnw.cmd (
+    SET MVN_EXEC=mvnw.cmd
+) ELSE IF NOT "%M2_HOME%"=="" (
+    SET MVN_EXEC=%M2_HOME%\bin\mvn
+) ELSE (
     SET MVN_EXEC=mvn
 )
 
-IF NOT [%M2_HOME%]==[] (
-    SET MVN_EXEC=%M2_HOME%\bin\mvn
-)
+IF "%~1"=="" GOTO USAGE
+IF "%~1"=="build" GOTO DO_BUILD
+IF "%~1"=="build_local" GOTO DO_BUILD_LOCAL
+IF "%~1"=="build_test" GOTO DO_BUILD_TEST
+IF "%~1"=="build_start" GOTO DO_BUILD_START
+IF "%~1"=="build_start_springboot" GOTO DO_BUILD_START_SPRINGBOOT
+IF "%~1"=="build_start_local" GOTO DO_BUILD_START_LOCAL
+IF "%~1"=="start" GOTO DO_START
+IF "%~1"=="start_springboot" GOTO DO_START_SPRINGBOOT
+IF "%~1"=="start_local" GOTO DO_START_LOCAL
+IF "%~1"=="stop" GOTO DO_STOP
+IF "%~1"=="stop_springboot" GOTO DO_STOP_SPRINGBOOT
+IF "%~1"=="stop_local" GOTO DO_STOP_LOCAL
+IF "%~1"=="unittests" GOTO DO_UNITTESTS
+IF "%~1"=="integrationtests" GOTO DO_INTEGRATIONTESTS
+IF "%~1"=="clean" GOTO DO_CLEAN
+IF "%~1"=="purge" GOTO DO_PURGE
+GOTO USAGE
 
-IF [%1]==[] (
-    echo "Usage: %0 {init|clean|build_start|start|stop|unittests|integrationtests|test|purge}"
-    GOTO END
-)
+:DO_BUILD
+call %MVN_EXEC% clean install -DskipTests -DskipITs
+GOTO END
 
-IF %1==build_start (
-    CALL :build_start
-)
+:DO_BUILD_LOCAL
+call %MVN_EXEC% clean install -DskipTests -DskipITs -Plocal
+GOTO END
 
-IF %1==build (
-	CALL :build
-)
+:DO_BUILD_TEST
+call %MVN_EXEC% clean verify
+GOTO END
 
-IF %1==build_test (
-	CALL :build_test
-)
+:DO_BUILD_START
+call %MVN_EXEC% clean install docker:build docker:start -DskipTests -DskipITs
+GOTO END
 
-IF %1==unittests (
-    CALL :unittests
-)
+:DO_BUILD_START_SPRINGBOOT
+call %MVN_EXEC% clean install docker:build docker:start -DskipTests -DskipITs -Pspring-boot
+GOTO END
 
-IF %1==integrationtests (
-	CALL :integrationtests
-)
+:DO_BUILD_START_LOCAL
+call %MVN_EXEC% clean install docker:build docker:start -DskipTests -DskipITs -Plocal
+GOTO END
 
-IF %1==start (
-	CALL :start
-)
+:DO_START
+call %MVN_EXEC% docker:start
+GOTO END
 
-IF %1==stop (
-	CALL :stop
-)
+:DO_START_SPRINGBOOT
+call %MVN_EXEC% docker:start -Pspring-boot
+GOTO END
 
-IF %1==test (
-	CALL :test
-)
+:DO_START_LOCAL
+call %MVN_EXEC% docker:start -Plocal
+GOTO END
 
-IF %1==clean (
-	CALL :clean
-)
+:DO_STOP
+call %MVN_EXEC% docker:stop
+GOTO END
 
-IF %1==purge (
-	CALL :purge
-)
+:DO_STOP_SPRINGBOOT
+call %MVN_EXEC% docker:stop -Pspring-boot
+GOTO END
 
-echo "Usage: %0 {init|clean|build_start|start|stop|unittests|integrationtests|test|purge}"
+:DO_STOP_LOCAL
+call %MVN_EXEC% docker:stop -Plocal
+GOTO END
+
+:DO_UNITTESTS
+call %MVN_EXEC% clean test
+GOTO END
+
+:DO_INTEGRATIONTESTS
+call %MVN_EXEC% clean verify
+GOTO END
+
+:DO_CLEAN
+call %MVN_EXEC% clean
+GOTO END
+
+:DO_PURGE
+docker volume rm mcf-maven-repo
+docker volume rm mcf-app-volume
+docker image rm mcf-sdk-init
+GOTO END
+
+:USAGE
+echo Usage: %0 {build^|build_local^|build_test^|build_start^|build_start_springboot^|build_start_local^|start^|start_springboot^|start_local^|stop^|stop_springboot^|stop_local^|unittests^|integrationtests^|clean^|purge}
+EXIT /B 1
+
 :END
 EXIT /B %ERRORLEVEL%
-
-:build_start
-	echo "Building with Maven skipping tests and run Docker containers"
-	call %MVN_EXEC% clean install docker:build docker:start -DskipTests -DskipITs
-EXIT /B 0
-:build
-	echo "Building with Maven skipping tests"
-	call %MVN_EXEC% clean install -DskipTests -DskipITs
-EXIT /B 0
-:build_test
-	echo "Building with Maven executing tests"
-	call %MVN_EXEC% clean install
-EXIT /B 0
-:unittests
-	echo "Executing unit tests"
-	call %MVN_EXEC% clean test
-EXIT /B 0
-:integrationtests
-	echo "Executing integration tests"
-	call %MVN_EXEC% clean integration-test
-EXIT /B 0
-:start
-	echo "Run ManifoldCF Docker containers"
-	call %MVN_EXEC% docker:start
-EXIT /B 0
-:stop
-	echo "Stop ManifoldCF Docker containers"
-	call %MVN_EXEC% docker:stop
-EXIT /B 0
-:test
-	echo "Starting the mcf-sdk-test-container to execute unit and integration tests"
-	docker run -it --rm -v mcf-maven-repo:/root/.m2 -v mcf-app-volume:/usr/src/manifoldcf -t mcf-sdk-init ant test
-EXIT /B 0
-:clean
-	echo "Starting the mcf-sdk-clean-container to clean the project"
-	docker run -it --rm -v mcf-maven-repo:/root/.m2 -v mcf-app-volume:/usr/src/manifoldcf -t mcf-sdk-init ant clean; mvn clean
-EXIT /B 0
-:purge
-	echo "Removing the ManifoldCF Maven repo and installation volumes"
-	docker volume rm mcf-maven-repo
-	docker volume rm mcf-app-volume
-	docker image rm mcf-sdk-init
-EXIT /B 0
-
-

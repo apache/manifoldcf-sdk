@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Licensed to the Apache Software Foundation (ASF) under one or more
 # contributor license agreements.  See the NOTICE file distributed with
 # this work for additional information regarding copyright ownership.
@@ -13,17 +14,28 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-#!/bin/sh
+# Usage: ./sign-release-artifacts.sh <GPG_KEY_OR_EMAIL> <MANIFOLDCF_SDK_VERSION>
+# Example: ./sign-release-artifacts.sh dev@manifoldcf.apache.org 1.1.0
 
-#example: ./sign-release-artifacts.sh <GPG_LOCAL_USER> <MANIFOLDCF_SDK_VERSION> (for example: ./sign-release-artifacts.sh piergiorgio@apache.org 1.0.2)
-gpg_local_user=$1
-mcf_sdk_version=$2
+set -euo pipefail
 
-gpg --local-user "$1" --armor --output target/apache-manifoldcf-sdk-$2-src.tar.gz.asc --detach-sig target/apache-manifoldcf-sdk-$2-src.tar.gz
-gpg --local-user "$1" --armor --output target/apache-manifoldcf-sdk-$2-src.zip.asc --detach-sig target/apache-manifoldcf-sdk-$2-src.zip
+GPG_LOCAL_USER="${1:-}"
+MCF_SDK_VERSION="${2:-}"
 
-gpg --print-md MD5 target/apache-manifoldcf-sdk-$2-src.tar.gz > target/apache-manifoldcf-sdk-$2-src.tar.gz.md5
-gpg --print-md MD5 target/apache-manifoldcf-sdk-$2-src.zip > target/apache-manifoldcf-sdk-$2-src.zip.md5
+if [ -z "$GPG_LOCAL_USER" ] || [ -z "$MCF_SDK_VERSION" ]; then
+  echo "Usage: $0 <GPG_KEY_OR_EMAIL> <MANIFOLDCF_SDK_VERSION>" >&2
+  exit 1
+fi
 
-gpg --print-md SHA512 target/apache-manifoldcf-sdk-$2-src.tar.gz > target/apache-manifoldcf-sdk-$2-src.tar.gz.sha512
-gpg --print-md SHA512 target/apache-manifoldcf-sdk-$2-src.zip > target/apache-manifoldcf-sdk-$2-src.zip.sha512
+for archive in \
+  "target/apache-manifoldcf-sdk-${MCF_SDK_VERSION}-src.tar.gz" \
+  "target/apache-manifoldcf-sdk-${MCF_SDK_VERSION}-src.zip"; do
+  if [ ! -f "$archive" ]; then
+    echo "Error: release archive not found: ${archive}" >&2
+    exit 1
+  fi
+  gpg --local-user "$GPG_LOCAL_USER" --armor --output "${archive}.asc" --detach-sig "$archive"
+  gpg --print-md SHA512 "$archive" > "${archive}.sha512"
+done
+
+echo "Signed artifacts (.asc and .sha512) generated for Apache ManifoldCF SDK ${MCF_SDK_VERSION}."
